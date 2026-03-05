@@ -1,143 +1,88 @@
-# ============================================================
-# PART A: Student Admission Decision System
-# Day-08 Take-Home Assignment
-# ============================================================
+# Part A - Student Admission Decision System
 
-def get_entrance_score():
-    """Get and validate entrance score (0-100)."""
-    while True:
-        try:
-            score = float(input("Enter entrance score (0-100): "))
-            if 0 <= score <= 100:
-                return score
-            print("Error: Score must be between 0 and 100.")
-        except ValueError:
-            print("Error: Please enter a valid number.")
+# taking inputs with validation
+while True:
+    try:
+        entrance_score = float(input("Enter entrance score (0-100): "))
+        if 0 <= entrance_score <= 100:
+            break
+        print("Score must be between 0 and 100")
+    except ValueError:
+        print("Enter a valid number")
 
+while True:
+    try:
+        gpa = float(input("Enter GPA (0-10): "))
+        if 0 <= gpa <= 10:
+            break
+        print("GPA must be between 0 and 10")
+    except ValueError:
+        print("Enter a valid number")
 
-def get_gpa():
-    """Get and validate GPA (0-10)."""
-    while True:
-        try:
-            gpa = float(input("Enter GPA (0-10): "))
-            if 0 <= gpa <= 10:
-                return gpa
-            print("Error: GPA must be between 0 and 10.")
-        except ValueError:
-            print("Error: Please enter a valid number.")
+while True:
+    has_recommendation = input("Has recommendation letter? (yes/no): ").strip().lower()
+    if has_recommendation in ('yes', 'no'):
+        break
+    print("Please enter yes or no")
 
+while True:
+    category = input("Enter category (general/obc/sc_st): ").strip().lower()
+    if category in ('general', 'obc', 'sc_st'):
+        break
+    print("Enter general, obc, or sc_st")
 
-def get_recommendation():
-    """Get and validate recommendation status (yes/no)."""
-    while True:
-        rec = input("Has recommendation letter? (yes/no): ").strip().lower()
-        if rec in ('yes', 'no'):
-            return rec == 'yes'
-        print("Error: Please enter 'yes' or 'no'.")
+while True:
+    try:
+        extracurricular_score = float(input("Enter extracurricular score (0-10): "))
+        if 0 <= extracurricular_score <= 10:
+            break
+        print("Score must be between 0 and 10")
+    except ValueError:
+        print("Enter a valid number")
 
-
-def get_category():
-    """Get and validate category."""
-    valid_categories = ('general', 'obc', 'sc_st')
-    while True:
-        cat = input("Enter category (general/obc/sc_st): ").strip().lower()
-        if cat in valid_categories:
-            return cat
-        print("Error: Please enter 'general', 'obc', or 'sc_st'.")
-
-
-def get_extracurricular_score():
-    """Get and validate extracurricular score (0-10)."""
-    while True:
-        try:
-            score = float(input("Enter extracurricular score (0-10): "))
-            if 0 <= score <= 10:
-                return score
-            print("Error: Score must be between 0 and 10.")
-        except ValueError:
-            print("Error: Please enter a valid number.")
-
-
-def get_category_cutoff(category):
-    """Return minimum entrance score based on category."""
-    cutoffs = {
-        'general': 75,
-        'obc': 65,
-        'sc_st': 55
-    }
-    return cutoffs[category]
-
-
-def evaluate_admission(entrance_score, gpa, has_recommendation, category, extracurricular_score):
-    """Evaluate student admission based on all criteria."""
-
-    # --- Merit Rule: auto-admit with scholarship ---
-    if entrance_score >= 95:
-        return "ADMITTED (Scholarship)", "Merit rule: entrance score >= 95 — auto-admitted with scholarship."
-
-    # --- Calculate bonus points ---
+# merit rule - auto admit with scholarship if score >= 95
+if entrance_score >= 95:
+    print("\nResult: ADMITTED (Scholarship)")
+    print("Reason: Merit rule - entrance score >= 95, auto-admitted with scholarship")
+else:
+    # calculating bonus points
     bonus = 0
-    bonus_details = []
+    bonus_msg = ""
 
-    if has_recommendation:
+    if has_recommendation == 'yes':
         bonus += 5
-        bonus_details.append("+5 (recommendation)")
+        bonus_msg += "+5 (recommendation) "
 
     if extracurricular_score > 8:
         bonus += 3
-        bonus_details.append("+3 (extracurricular)")
+        bonus_msg += "+3 (extracurricular) "
 
     effective_score = entrance_score + bonus
 
-    # Print bonus info
     if bonus > 0:
-        print(f"Bonus Applied: {' '.join(bonus_details)}")
+        print(f"\nBonus Applied: {bonus_msg}")
     else:
-        print("Bonus Applied: None")
+        print("\nBonus Applied: None")
     print(f"Effective Score: {effective_score}")
 
-    # --- Check GPA requirement ---
-    min_gpa = 7.0
-    if gpa < min_gpa:
-        return "REJECTED", f"GPA too low ({gpa} < {min_gpa})."
-
-    # --- Check category-wise entrance cutoff ---
-    cutoff = get_category_cutoff(category)
-
-    if effective_score >= cutoff:
-        reason = f"Meets {category.upper()} cutoff ({effective_score} >= {cutoff}) and GPA requirement ({gpa} >= {min_gpa})."
-        return "ADMITTED (Regular)", reason
-    elif effective_score >= cutoff - 5:
-        reason = f"Effective score ({effective_score}) is close to {category.upper()} cutoff ({cutoff}). Placed on waitlist."
-        return "WAITLISTED", reason
+    # category wise cutoff
+    if category == 'general':
+        cutoff = 75
+    elif category == 'obc':
+        cutoff = 65
     else:
-        reason = f"Effective score ({effective_score}) below {category.upper()} cutoff ({cutoff})."
-        return "REJECTED", reason
+        cutoff = 55
 
-
-def main():
-    print("=" * 50)
-    print("   STUDENT ADMISSION DECISION SYSTEM")
-    print("=" * 50)
-
-    # Gather validated inputs
-    entrance_score = get_entrance_score()
-    gpa = get_gpa()
-    has_recommendation = get_recommendation()
-    category = get_category()
-    extracurricular_score = get_extracurricular_score()
-
-    print("\n" + "-" * 50)
-
-    # Evaluate and display result
-    result, reason = evaluate_admission(
-        entrance_score, gpa, has_recommendation, category, extracurricular_score
-    )
-
-    print(f"\nResult: {result}")
-    print(f"Reason: {reason}")
-    print("-" * 50)
-
-
-if __name__ == "__main__":
-    main()
+    # checking gpa first
+    if gpa < 7.0:
+        print(f"\nResult: REJECTED")
+        print(f"Reason: GPA too low ({gpa} < 7.0)")
+    elif effective_score >= cutoff:
+        print(f"\nResult: ADMITTED (Regular)")
+        print(f"Reason: Meets {category.upper()} cutoff ({effective_score} >= {cutoff}) and GPA requirement ({gpa} >= 7.0)")
+    elif effective_score >= cutoff - 5:
+        print(f"\nResult: WAITLISTED")
+        print(f"Reason: Score {effective_score} is close to {category.upper()} cutoff {cutoff}")
+    else:
+        print(f"\nResult: REJECTED")
+        print(f"Reason: Effective score {effective_score} below {category.upper()} cutoff {cutoff}")
